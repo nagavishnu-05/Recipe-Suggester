@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe Suggester - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="flex justify-center items-center h-screen bg-gray-200">
+    <form
+      id="login-form"
+      class="bg-white p-10 rounded-xl shadow-2xl flex flex-col gap-6 w-96 border border-gray-300"
+    >
+      <label for="name" class="text-gray-700 font-medium text-lg">Name:</label>
+      <div class="relative flex items-center">
+        <i data-lucide="user" class="absolute left-3 w-5 h-5 stroke-black"></i>
+        <input
+          type="text"
+          id="name"
+          placeholder="Enter Your Name"
+          required
+          class="pl-10 bg-gray-100 border border-gray-400 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-gray-500 w-full"
+        />
+      </div>
+
+      <label for="password" class="text-gray-700 font-medium text-lg"
+        >Password:</label
+      >
+      <div class="relative flex items-center">
+        <i data-lucide="lock" class="absolute left-3 w-5 h-5 stroke-black"></i>
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter Your Password"
+          required
+          class="pl-10 bg-gray-100 border border-gray-400 rounded-md p-3 text-lg focus:outline-none focus:ring-2 focus:ring-gray-500 w-full"
+        />
+      </div>
+
+      <div class="flex justify-between gap-4">
+        <button
+          type="submit"
+          class="w-1/2 bg-black text-white px-6 py-3 rounded-md text-lg font-semibold shadow-md hover:bg-gray-800 transition duration-300"
+        >
+          Login
+        </button>
+        <a
+          href="register.html"
+          class="w-1/2 text-center bg-black text-white px-6 py-3 rounded-md text-lg font-semibold shadow-md hover:bg-gray-800 transition duration-300"
+        >
+          Register
+        </a>
+      </div>
+    </form>
+
+    <script>
+      lucide.createIcons();
+
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const formData = new FormData();
+          formData.append("name", document.getElementById("name").value);
+          formData.append(
+            "password",
+            document.getElementById("password").value
+          );
+
+          fetch("login.php", {
+            method: "POST",
+            body: formData,
+            headers: {
+              Accept: "application/json",
+            },
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.status === "success") {
+                localStorage.setItem(
+                  "user",
+                  document.getElementById("name").value
+                );
+                window.location.href = "dashboard.html"; // Redirect to dashboard
+              } else {
+                alert(data.message); // Show error message
+              }
+            })
+            .catch((error) => console.error("Error:", error));
+        });
+    </script>
+  </body>
+</html>

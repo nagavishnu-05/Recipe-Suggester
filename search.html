@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100">
+    <nav
+      class="text-black px-6 py-4 flex justify-between items-center fixed w-full top-0 left-0"
+    >
+      <h1 class="text-2xl font-bold">Recipe Suggester</h1>
+      <div class="flex items-center gap-6">
+        <a href="dashboard.html" class="hover:text-gray-600 transition">Home</a>
+        <a href="search.html" class="hover:text-gray-600 transition"
+          >Search Recipe</a
+        >
+        <a href="add_recipe.html" class="hover:text-gray-600 transition"
+          >Add Own Recipe</a
+        >
+        <a href="favorites.html" class="hover:text-gray-600 transition"
+          >Favorites</a
+        >
+        <button
+          id="logout"
+          onclick="window.location.href='logout.php'"
+          class="bg-red-500 px-4 py-2 rounded-md hover:bg-red-700 transition"
+        >
+          Logout
+        </button>
+      </div>
+    </nav>
+
+    <!-- Search Section -->
+    <div class="mt-24 px-10">
+      <h2 class="text-2xl font-semibold mb-4">🔍 Search for a Recipe</h2>
+      <div class="flex gap-4 mb-6">
+        <input
+          type="text"
+          id="search-input"
+          class="border p-2 w-1/3 rounded-md"
+          placeholder="Enter recipe name..."
+        />
+        <button
+          id="search-btn"
+          class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+        >
+          Search
+        </button>
+      </div>
+
+      <div id="results" class="mt-6"></div>
+
+      <!-- Results Table -->
+      <table class="w-full bg-white border-collapse shadow-md rounded-md">
+        <thead>
+          <tr class="bg-gray-200 text-left">
+            <th class="p-2">Name</th>
+            <th class="p-2">Ingredients</th>
+            <th class="p-2">Procedure</th>
+            <th class="p-2">Save</th>
+          </tr>
+        </thead>
+        <tbody id="results-table">
+          <!-- Results will be inserted here -->
+        </tbody>
+      </table>
+    </div>
+    <script>
+      function saveFavorite(name, ingredients, steps) {
+        fetch("save_favorite.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `name=${encodeURIComponent(
+            name
+          )}&ingredients=${encodeURIComponent(
+            ingredients
+          )}&steps=${encodeURIComponent(steps)}`,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            alert(data.message);
+          })
+          .catch((error) => console.error("Error:", error));
+      }
+
+      document
+        .getElementById("search-btn")
+        .addEventListener("click", function () {
+          let query = document.getElementById("search-input").value.trim();
+
+          if (query === "") {
+            alert("Please enter a recipe name to search!");
+            return;
+          }
+
+          fetch("get_recipes.php?search=" + encodeURIComponent(query))
+            .then((response) => response.text()) // Change from .json() to .text() for debugging
+            .then((data) => {
+              console.log("Raw response:", data); // Debugging output
+              try {
+                let recipes = JSON.parse(data);
+                console.log("Parsed JSON:", recipes);
+                displayResults(recipes);
+              } catch (error) {
+                console.error("JSON Parse Error:", error);
+              }
+            })
+            .catch((error) => console.error("Error fetching data:", error));
+        });
+
+      function displayResults(recipes) {
+        const resultsTable = document.getElementById("results-table");
+
+        if (!resultsTable) {
+          console.error("Error: Element with ID 'results-table' not found!");
+          return;
+        }
+
+        resultsTable.innerHTML = ""; // Clear previous results
+
+        if (recipes.length === 0) {
+          resultsTable.innerHTML = `
+      <tr>
+        <td colspan="4" class="p-2 text-center text-red-500">No recipes found!</td>
+      </tr>
+    `;
+          return;
+        }
+
+        recipes.forEach((recipe) => {
+          let stepsArray = recipe.steps.includes("\n")
+            ? recipe.steps.split("\n")
+            : [recipe.steps];
+
+          let newRow = `
+      <tr>
+        <td class="p-2 border">${recipe.name}</td>
+        <td class="p-2 border">${recipe.ingredients}</td>
+        <td class="p-2 border">${stepsArray.join("<br>")}</td>
+        <td class="p-2 border">
+          <button class="bg-green-500 text-white px-2 py-1 rounded-md hover:bg-green-700"  onclick="saveFavorite('${
+            recipe.name
+          }', '${recipe.ingredients}', '${stepsArray.join(
+            "\n"
+          )}')">Save</button>
+        </td>
+      </tr>
+    `;
+
+          resultsTable.innerHTML += newRow;
+        });
+      }
+    </script>
+  </body>
+</html>
